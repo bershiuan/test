@@ -1,0 +1,2193 @@
+﻿<!DOCTYPE html>
+
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<title>尚亦教學資料庫（不附加p5版）</title>
+<style>
+
+  :root{
+    --bg:#0b1220;
+    --card:#121a2b;
+    --text:#e8edf6;
+    --muted:#aab4c5;
+    --border:rgba(255,255,255,.10);
+    --shadow: 0 12px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+  }
+
+  header{
+    position:sticky; top:0; z-index:10;
+    background:rgba(11,18,32,.85);
+    padding:12px 20px;
+    border-bottom:1px solid var(--border);
+    font-weight:900;
+  }
+  .header-inner{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .header-actions{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .top-btn{
+    font-size:20px;  /* 🔥 放大字體 */
+    padding:10px 18px; /* 🔥 按鈕加大 */
+
+    border:1px solid var(--border);
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+        border-radius:12px;
+    cursor:pointer;
+    font-weight:900;
+  }
+  .top-btn:hover{background: rgba(255,255,255,.10);}
+
+  .site-title{
+    font-size:34px;
+    font-weight:900;
+    line-height:1.1;
+  }
+  @media (max-width: 980px){
+    .site-title{ font-size:22px; }
+  }
+
+  /* ===== 左側伸縮條 ===== */
+  .lane-bars{
+    position:fixed;
+    left:12px;
+    top:78px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    z-index:9999;
+  }
+  .lane-bar{
+    width:10px;
+    height:50px;
+    border-radius:12px;
+    border:none;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    overflow:hidden;
+    transition:width .18s ease, transform .18s ease;
+    box-shadow: 0 10px 22px rgba(0,0,0,.20);
+    padding:0;
+  }
+  .lane-bar:hover{
+    width:240px;
+    transform: translateX(2px);
+  }
+  .lane-bar span{
+    margin-left:16px;
+    font-weight:900;
+    font-size:18px;
+    letter-spacing:.6px;
+    opacity:0;
+    transition:opacity .16s ease;
+    white-space:nowrap;
+    color: rgba(255,255,255,.95);
+    text-shadow: 0 2px 8px rgba(0,0,0,.25);
+  }
+  .lane-bar:hover span{opacity:1;}
+
+  /* 目錄白色 */
+  .b0{background:#ffffff;}
+  .lane-bar.b0 span{ color:#0b1220; text-shadow:none; }
+
+  .b1{background:#9DB3C3;}
+  .b2{background:#D39A61;}
+  .b3{background:#AFC6A8;}
+  .b4{background:#A5656C;}
+  .b5{background:#6F6F72;}
+
+  /* ===== 右上固定預覽框 ===== */
+  .preview-panel{
+    position:fixed;
+    right:20px;
+    top:78px;
+    width:280px;
+    z-index:9998;
+
+    /* ✅ 右側欄位固定高度：上面預覽 + 下面公司頁面清單，可內部捲動 */
+    height: calc(100vh - 98px);
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    overflow:hidden;
+  }
+  .preview-title{
+    background:var(--card);
+    padding:10px 14px;
+    border-radius:12px;
+    margin-bottom:10px;
+    font-weight:900;
+    border: 1px solid var(--border);
+	font-size: 24px;
+  
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:nowrap;
+    white-space:nowrap;
+  }
+
+  /* 右側標題的頁碼小標籤（調整大小/文字的地方） */
+  .page-tag{
+    margin-left:auto;
+    font-size:20px; /* ✅ 這裡改 (第1頁) 的字體大小 */
+    font-weight:900;
+    padding:2px 10px;
+    border-radius:999px;
+    background: rgba(255,255,255,.10);
+    color: rgba(232,237,246,.85);
+    white-space:nowrap;
+  }
+
+  .preview-box{
+    background:var(--card);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+    border: 1px solid var(--border);
+
+    /* ✅ 讓內部用剩餘高度分配給「公司頁面」清單，避免只能看到4張、拖不出5~8 */
+    display:flex;
+    flex-direction:column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .preview-box img{
+    width:100%;
+    display:block;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background:#0f1728;
+  }
+  
+  
+  /* ===== 右側公司頁面選單 (8張小卡) ===== */
+  .menu-box{
+    flex: 1 1 auto;
+    min-height: 0;
+    background:var(--card);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+    border: 1px solid var(--border);
+    padding: 12px;
+    display:flex;
+    flex-direction:column;
+    gap: 10px;
+  }
+  .menu-title{
+    font-weight:900;
+    font-size:18px;
+    opacity:.92;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    white-space:nowrap;
+  }
+
+  /* 外層只撐高度，不捲動；真正捲動容器是 #companyMenu（JS 綁在它身上） */
+  .menu-scroll{
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    max-height:none;
+    display:flex;
+    flex-direction:column;
+  }
+
+  #companyMenu{
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 18px; /* 底部留白，確保第8張完整露出 */
+
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+
+    scrollbar-width: none;          /* Firefox */
+    -ms-overflow-style: none;       /* IE/Edge legacy */
+  }
+  #companyMenu::-webkit-scrollbar{ width:0; height:0; display:none; }
+  #companyMenu.dragging{ cursor:grabbing; }
+  #companyMenu.dragging .menu-card{ cursor:grabbing; }
+
+  .menu-card{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px;
+    border:1px solid var(--border);
+    border-radius:14px;
+    background:rgba(255,255,255,.05);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    cursor:pointer;
+    -webkit-user-drag:none;
+    margin-bottom:12px;
+  }
+  .menu-card:last-child{ margin-bottom:0; }
+  .menu-card:hover{ background: rgba(255,255,255,.08); transform: translateY(-1px); }
+
+  .menu-card img.menu-thumb{
+    width: 140px;
+    height: 88px;
+    object-fit: cover;
+    border-radius: 12px;
+    flex: 0 0 auto;
+    border: 1px solid rgba(255,255,255,.08);
+    box-shadow: 0 10px 18px rgba(0,0,0,.22);
+    pointer-events:none;
+  }
+
+  .menu-card .menu-text{
+    position:absolute;
+    right:12px;
+    top:50%;
+    transform:translateY(-50%) translateX(-2px);
+    font-weight:900;
+    letter-spacing:.5px;
+    opacity:0; /* 預設隱藏，避免一直顯示 */
+    pointer-events:none;
+    transition:opacity .18s ease, transform .18s ease;
+    background:rgba(0,0,0,.25);
+    border:1px solid rgba(255,255,255,.14);
+    padding:6px 10px;
+    border-radius:12px;
+    white-space:nowrap;
+  }
+  .menu-card:hover .menu-text,
+  .menu-card:focus-visible .menu-text{
+    opacity:.95;
+    transform:translateY(-50%) translateX(0);
+  }
+/* 右側「文字說明」區（章節用） */
+  .right-text{
+    display:none;                 /* 預設先隱藏，進章節才顯示 */
+    padding: 14px 14px 10px;
+    max-height: 320px;
+    overflow:auto;
+    line-height: 1.75;
+    color: rgba(232,237,246,.88);
+    font-size: 18px;
+  }
+  .right-text h3{
+    margin: 0 0 10px;
+    font-size: 26px;
+    font-weight: 900;
+  }
+  .right-text ul{
+    margin: 8px 0 0;
+    padding-left: 18px;
+    color: rgba(232,237,246,.75);
+  }
+  .right-text li{ margin: 6px 0; }
+  .right-text .muted{ color: rgba(232,237,246,.55); }
+  .right-text li{ font-size: 14px; }
+
+.preview-hint{
+    padding:10px 12px 14px;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.6;
+  }
+
+  /* ===== 主內容（深灰框）===== */
+  main{
+    padding: 18px 18px 80px;
+    margin-left: 70px;
+    margin-right: 330px;
+  }
+  @media (max-width: 980px){
+    main{ margin-right: 18px; }
+    .preview-panel{ display:none; }
+  }
+
+  .content-box{
+    background: rgba(18,26,43,.55);
+    border: 1px solid #2c2c2c;
+    border-radius: 16px;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.04),
+      0 20px 40px rgba(0,0,0,.35);
+    overflow: hidden;
+    min-height: 520px;
+  }
+  .content-topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:10px 12px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(18,26,43,.75);
+  }
+  .content-title{
+    font-weight:900;
+    color: rgba(255,255,255,.92);
+    white-space:nowrap;
+	font-size:36px;
+  }
+
+  .pager{display:flex; align-items:center; gap:10px;}
+  .pager-btn{
+    border:1px solid var(--border);
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+    padding:8px 10px;
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:900;
+  }
+  .pager-btn:hover{background: rgba(255,255,255,.10);}
+  .pager-btn:disabled{opacity:.45; cursor:not-allowed;}
+  .pager-info{
+    color: var(--muted);
+    font-weight:900;
+    min-width:78px;
+    text-align:center;
+	font-size: 20px; 
+  }
+
+  /* 圖片模式 */
+  #contentImg{
+    width:100%;
+    display:block;
+    background:#0f1728;
+  }
+
+  /* 公司簡介（HTML 模式） */
+  #contentHtml{ display:none; padding:18px; overflow:hidden; }
+  .intro-grid{
+    display:grid;
+    grid-template-columns: 1.6fr 1fr; /* 🔥 左側教學流程加大 */
+    gap:16px;
+    align-items:start;
+  }
+  @media (max-width: 980px){
+    .intro-grid{ grid-template-columns: 1fr; }
+  }
+  
+  .intro-grid .intro-card{
+    height:100%;
+  }
+
+  .intro-card{
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding:16px;
+  }
+
+  /* ✅ 兩行文字（跟小圖同樣排版） */
+  .two-line-title{
+    margin:0 0 10px;
+  }
+  .two-line-title .t1{
+    margin:0;
+    font-size:26px;
+    font-weight:900;
+    line-height:1.25;
+  }
+  .two-line-title .t2{
+    margin:6px 0 0;
+    font-size:22px;
+    color: rgba(255,255,255,.55);
+    letter-spacing:.7px;
+    line-height:1.5;
+  }
+
+  .intro-p{ margin:0 0 8px; color: var(--muted); line-height:1.6; font-size:18px; }
+  .intro-list{ margin:8px 0 0; padding-left:18px; color: var(--muted); line-height:1.6; font-size:16px; }
+
+  .intro-features{
+    margin-top:10px;
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:12px;
+  }
+  @media (max-width: 980px){
+    .intro-features{ grid-template-columns: 1fr; }
+  }
+  .feat-title{ margin:10px 0 6px; font-weight:900; }
+  .feat-p{ margin:0; color: var(--muted); font-size:14px; line-height:1.7; }
+
+  /* ===== 圖片（企業官網風）===== */
+  .img-card{
+    width:100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius:14px;
+    display:block;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    transition: transform .35s ease, box-shadow .35s ease;
+    background:#0f1728;
+  }
+  .img-card:hover{
+    transform: scale(1.02);
+    box-shadow: 0 20px 50px rgba(0,0,0,.5);
+  }
+
+  /* 圖片下方兩行文字（官網風） */
+  .caption-2{
+    margin-top:14px;
+    padding-top:12px;
+    border-top:1px solid rgba(255,255,255,.08);
+    text-align:center;
+  }
+  .caption-2 .c1{
+    margin:0;
+    font-size:26px;
+    font-weight:900;
+    letter-spacing:.7px;
+    color: rgba(255,255,255,.78);
+    line-height:1.45;
+  }
+  .caption-2 .c2{
+    margin:6px 0 0;
+    font-size:22px;
+    letter-spacing:.8px;
+    color: rgba(255,255,255,.50);
+    line-height:1.55;
+  }
+
+  /* ===== 可點擊卡片（A/B/C/D 連結） ===== */
+  a.card-link{
+    display:block;
+    color:inherit;
+    text-decoration:none;
+  }
+  a.card-link:focus-visible{
+    outline: 3px solid rgba(255,255,255,.25);
+    outline-offset: 6px;
+    border-radius: 14px;
+  }
+  .card-link .img-card{ cursor:pointer; }
+  .card-link:hover .img-card{
+    transform: scale(1.02);
+    box-shadow: 0 20px 50px rgba(0,0,0,.5);
+  }
+
+
+  /* ===== 左側伸縮條：可切換顯示/隱藏 ===== */
+  .lane-bars.is-hidden{ display:none; }
+
+  /* 首頁觸發區（點標題/說明可開關左側伸縮條） */
+  .home-toggle{
+    cursor:pointer;
+    user-select:none;
+  }
+  .home-toggle:hover{ filter: brightness(1.05); }
+
+
+
+  /* ===== A 區（首頁第2頁：A-1~A-4 切換內容） ===== */
+  .a-layout{
+    display:grid;
+    grid-template-columns: 1fr 260px;
+    gap:14px;
+    margin-bottom:14px;
+  }
+  @media (max-width: 980px){
+    .a-layout{ grid-template-columns: 1fr; }
+  }
+  .a-content{ min-height: 320px; }
+  .a-content-body{
+    margin-top: 10px;
+    line-height: 1.8;
+    color: rgba(232,237,246,.88);
+    font-size: 18px;
+  }
+  .a-content-body h3{
+    margin: 8px 0 10px;
+    font-size: 26px;
+    font-weight: 900;
+  }
+  .a-side{ max-height: 360px; overflow:auto; }
+  .a-side-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .a-btn{
+    width:100%;
+    text-align:left;
+    padding:12px 14px;
+    border-radius:14px;
+    border:1px solid var(--border);
+    background: rgba(255,255,255,.06);
+    color: var(--text);
+    font-weight: 900;
+    cursor:pointer;
+  }
+  .a-btn:hover{ background: rgba(255,255,255,.10); }
+  .a-btn.is-active{
+    background: rgba(255,255,255,.14);
+    border-color: rgba(255,255,255,.22);
+  }
+  .a-card{
+    cursor:pointer;
+    user-select:none;
+  }
+  .a-card:focus{ outline:none; }
+  .a-card:focus-visible{
+    outline: 3px solid rgba(255,255,255,.25);
+    outline-offset: 6px;
+    border-radius: 14px;
+  }
+
+  /* 首頁第1頁：A-1~A-4 點擊切換內容（卡片） */
+  .a-home-card{ cursor:pointer; }
+  .a-home-card.is-active{
+    background: rgba(255,255,255,.10);
+    border-color: rgba(255,255,255,.25);
+  }
+
+
+
+/* =====================================================================
+   v20 CLEAN FIX (self-checked)
+   - 移除所有舊的「Compact/HOTFIX/v14~v18」互相打架的規則
+   - 主畫面不捲動、右側 8 張卡拖曳照常
+   - A2/A3/A4 文字不被切、底部圓角保留
+   - A1~A4 尺寸只看「唯一入口」變數（改了必動）
+   ===================================================================== */
+
+/* --- Global no-page-scroll layout --- */
+:root{
+  --headerH: 72px;
+  --homeSafeBottom: 40px; /* 底部安全距離：文字不貼底、不被切 */
+}
+
+/* 不要整頁捲動 */
+html, body{
+  height: 100%;
+  overflow: hidden;
+}
+
+/* 主區域固定在視窗內 */
+main{
+  height: calc(100vh - var(--headerH));
+  overflow: hidden;
+}
+
+/* 內容框填滿主區域 */
+.content-box{
+  height: calc(100vh - var(--headerH) - 16px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 內容區本身不捲動（你的需求） */
+#contentHtml{
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding: 18px;
+}
+#contentImg{
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* --- HOME page layout (no clipping) --- */
+#homePage1{
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: var(--homeSafeBottom);
+  overflow: hidden; /* 不讓主畫面滾動 */
+}
+
+/* 上排、下排都用自然高度（不要 margin-top:auto 推到底，避免總高度超出被切） */
+#homePage1 .intro-grid{ flex: 0 0 auto; align-items: stretch; }
+#homePage1 .intro-features{ flex: 0 0 auto; margin-top: 0 !important; }
+
+/* 卡片本體一定要有圓角（避免被其他規則蓋掉） */
+#homePage1 .a-home-card{
+  border-radius: 14px !important;
+  overflow: hidden !important;
+}
+
+/* 文字區：留足底部空間，避免第二行被切 */
+/* 文字區：留足底部空間，避免第二行被切 */
+#homePage1 .caption-2{
+  margin-top: 10px !important;
+  padding-top: 8px !important;
+  padding-bottom: 14px !important;
+}
+
+/* ✅ 只改 A2/A3/A4 的空隙（不要塞在上面那段裡） */
+#homePage1 .intro-features .a-home-card[data-homea="a2"] .caption-2,
+#homePage1 .intro-features .a-home-card[data-homea="a3"] .caption-2,
+#homePage1 .intro-features .a-home-card[data-homea="a4"] .caption-2{
+  margin-top: 10 !important;
+  padding-top: 8px !important;
+}
+
+#homePage1 .caption-2 .c1{ line-height: 1.25 !important; }
+#homePage1 .caption-2 .c2{ line-height: 1.25 !important; }
+
+/* =====================================================================
+   ✅ v20: A1/A2/A3/A4 單獨調整唯一入口（改這裡一定會動）
+   - --aXCardH：卡片外框高度
+   - --aXImgH ：圖片區高度
+   - --a1OffsetY：A1 上下位移（正=往下）
+   ===================================================================== */
+:root{
+  --a1CardH: 320px;
+  --a1ImgH: 210px;
+  --a1OffsetY: 80px;
+
+  --a2CardH: 300px;
+  --a2ImgH: 180px;
+
+  --a3CardH: 300px;
+  --a3ImgH: 180px;
+
+  --a4CardH: 300px;
+  --a4ImgH: 180px;
+}
+
+/* A1（右上大卡） */
+#homePage1 .intro-grid .a-home-card[data-homea="a1"]{
+  height: var(--a1CardH) !important;
+  margin-top: var(--a1OffsetY) !important;
+  display: grid !important;
+  grid-template-rows: var(--a1ImgH) 1fr !important;
+}
+#homePage1 .intro-grid .a-home-card[data-homea="a1"] .img-card{
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  aspect-ratio: auto !important;
+  border-radius: 0 !important; /* 交給外框圓角 */
+  box-shadow: none !important;
+  transition: none !important;
+}
+#homePage1 .intro-grid .a-home-card[data-homea="a1"] .caption-2{
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important; /* 不要底下空一大格 */
+  padding: 8px 0 12px !important;
+}
+
+/* A2/A3/A4（下排三張） */
+#homePage1 .intro-features .a-home-card[data-homea="a2"],
+#homePage1 .intro-features .a-home-card[data-homea="a3"],
+#homePage1 .intro-features .a-home-card[data-homea="a4"]{
+  display: grid !important;
+  grid-template-rows: var(--_imgH) auto !important;
+}
+
+/* v21: A2/A3/A4 外框圓角與文字安全區（避免裁切） */
+#homePage1 .intro-features .a-home-card[data-homea="a2"],
+#homePage1 .intro-features .a-home-card[data-homea="a3"],
+#homePage1 .intro-features .a-home-card[data-homea="a4"]{
+  padding: 0 !important;           /* 移除 intro-card 預設 padding，圓角才會完整 */
+  border-radius: 14px !important;
+  overflow: hidden !important;
+}
+#homePage1 .intro-features .a-home-card .img-card{
+  border-radius: 0 !important;     /* 圓角交給外框 */
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+#homePage1 .intro-features .a-home-card .caption-2{
+  margin-top: 0 !important;
+  border-top: 1px solid rgba(255,255,255,.08);
+  padding: 10px 12px 18px !important; /* 底部多留，避免第二行被切 */
+}
+#homePage1 .intro-features .a-home-card .caption-2 .c1{
+  font-size: 22px !important;      /* 原本 26 太大，容易切 */
+  line-height: 1.25 !important;
+}
+#homePage1 .intro-features .a-home-card .caption-2 .c2{
+  font-size: 16px !important;      /* 原本 22 太大，容易切 */
+  line-height: 1.25 !important;
+  margin-top: 6px !important;
+}
+
+/* 分別指定每張外框/圖片高度 */
+#homePage1 .intro-features .a-home-card[data-homea="a2"]{ height: var(--a2CardH) !important; --_imgH: var(--a2ImgH); }
+#homePage1 .intro-features .a-home-card[data-homea="a3"]{ height: var(--a3CardH) !important; --_imgH: var(--a3ImgH); }
+#homePage1 .intro-features .a-home-card[data-homea="a4"]{ height: var(--a4CardH) !important; --_imgH: var(--a4ImgH); }
+
+#homePage1 .intro-features .a-home-card[data-homea="a2"] .img-card,
+#homePage1 .intro-features .a-home-card[data-homea="a3"] .img-card,
+#homePage1 .intro-features .a-home-card[data-homea="a4"] .img-card{
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  aspect-ratio: auto !important;
+  border-radius: 0 !important; /* 交給外框圓角 */
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+/* 文字區固定不縮（避免第二行被切） */
+#homePage1 .intro-features .a-home-card[data-homea="a2"] .caption-2,
+#homePage1 .intro-features .a-home-card[data-homea="a3"] .caption-2,
+#homePage1 .intro-features .a-home-card[data-homea="a4"] .caption-2{
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  padding: 8px 0 14px !important;
+}
+
+/* =========================================================
+   v22 OVERRIDE (自檢版)
+   目標：A2/A3/A4 文字上方空隙消失、底部不切字、圓角回來
+   ========================================================= */
+#homePage1 .intro-features .a-home-card[data-homea="a2"],
+#homePage1 .intro-features .a-home-card[data-homea="a3"],
+#homePage1 .intro-features .a-home-card[data-homea="a4"]{
+  padding: 0 !important;               /* 移除 .intro-card 預設 padding */
+  border-radius: 14px !important;
+  overflow: hidden !important;          /* 圓角靠外框裁切 */
+  display: grid !important;
+  grid-template-rows: var(--_imgH) 1fr !important; /* 圖 + 文 */
+}
+
+/* 圖片填滿第一列 */
+#homePage1 .intro-features .a-home-card[data-homea="a2"] .img-card,
+#homePage1 .intro-features .a-home-card[data-homea="a3"] .img-card,
+#homePage1 .intro-features .a-home-card[data-homea="a4"] .img-card{
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 0 !important;          /* 圓角交給外框 */
+}
+
+/* 文字區：不要 margin-top / padding-top 撐空隙 */
+#homePage1 .intro-features .a-home-card[data-homea="a2"] .caption-2,
+#homePage1 .intro-features .a-home-card[data-homea="a3"] .caption-2,
+#homePage1 .intro-features .a-home-card[data-homea="a4"] .caption-2{
+  margin: 0 !important;
+  border-top: 1px solid rgba(255,255,255,.08) !important;
+  padding: 10px 12px 14px !important;   /* 底部留安全距離，不切字 */
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  text-align: center !important;
+}
+
+/* 字體（你要更大/更小改這裡） */
+#homePage1 .intro-features .a-home-card[data-homea="a2"] .caption-2 .c1,
+#homePage1 .intro-features .a-home-card[data-homea="a3"] .caption-2 .c1,
+#homePage1 .intro-features .a-home-card[data-homea="a4"] .caption-2 .c1{
+  font-size: 24px !important;
+  line-height: 1.15 !important;
+  margin: 0 !important;
+}
+#homePage1 .intro-features .a-home-card[data-homea="a2"] .caption-2 .c2,
+#homePage1 .intro-features .a-home-card[data-homea="a3"] .caption-2 .c2,
+#homePage1 .intro-features .a-home-card[data-homea="a4"] .caption-2 .c2{
+  font-size: 16px !important;
+  line-height: 1.2 !important;
+  margin: 6px 0 0 !important;
+}
+
+
+/* === Mobile comfy overrides (v11) === */
+html.mobile-mode, body.mobile-mode{
+  height:auto !important;
+  min-height:100% !important;
+  overflow:auto !important;
+  overscroll-behavior:auto !important;
+}
+body.mobile-mode .app-shell{
+  min-height:100vh !important;
+  height:auto !important;
+}
+body.mobile-mode main{
+  height:auto !important;
+  min-height:0 !important;
+  overflow:visible !important;
+}
+body.mobile-mode .content{
+  height:auto !important;
+  overflow:visible !important;
+}
+body.mobile-mode .section{
+  height:auto !important;
+  overflow:visible !important;
+}
+/* keep fixed header but allow scrolling under it */
+body.mobile-mode .topbar{
+  position:sticky !important;
+  top:0 !important;
+}
+/* optional: show "A1~A4" home cards clearly */
+body.mobile-mode .intro-grid{
+  display:grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap:12px !important;
+}
+@media (max-width:420px){
+  body.mobile-mode .intro-grid{ grid-template-columns: 1fr !important; }
+}
+/* ensure images scale */
+body.mobile-mode img{ max-width:100% !important; height:auto !important; }
+
+
+
+/* ===================== MOBILE FIX v13 ===================== */
+/* 讓首頁下排 A2/A3/A4 在手機不會被 #homePage1 overflow:hidden 裁掉 */
+@media (max-width: 980px){
+  #homePage1{
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+}
+/* 手機模式強制套用（不管 viewport 怎麼報） */
+html.mobile-mode #homePage1,
+body.mobile-mode #homePage1{
+  overflow: visible !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+/* 讓主內容可以自然撐開，避免內層固定高度造成留白 */
+@media (max-width: 980px){
+  .main-content, #mainContent, .content, #content{
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+}
+/* ========================================================= */
+
+</style>
+
+<!-- Mobile scroll & layout fixes: allow vertical scrolling so A2/A3/A4 cards are reachable on phones -->
+<style>
+  /* On phones, do not lock the whole page */
+  @media (max-width: 980px) {
+    html, body { height: auto !important; overflow: auto !important; }
+    .app, main, .main-area { height: auto !important; overflow: visible !important; }
+    #homePage1, #pageContainer { height: auto !important; min-height: 0 !important; overflow: visible !important; }
+    .content-box { height: auto !important; overflow: visible !important; }
+    .intro { padding-bottom: 24px !important; }
+    .intro-features { overflow: visible !important; }
+  }
+
+  /* If user taps "手機模式" button, also allow scrolling */
+  html.mobile-mode, html.mobile-mode body {
+    height: auto !important;
+    overflow: auto !important;
+  }
+</style>
+<style>
+/* === Mobile-first enhancements (v10) === */
+:root{ --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px); }
+#viewToggle{ white-space:nowrap; }
+
+/* Base: avoid overflow */
+img{ max-width:100%; height:auto; }
+
+/* Mobile mode layout */
+body.mobile-mode header{ position: sticky; top: 0; z-index: 99998; padding-top: var(--safe-top); }
+body.mobile-mode .header-inner{ gap:10px; }
+body.mobile-mode .site-title{ font-size: 22px; line-height: 1.2; }
+
+/* lane bars: always visible on phones */
+body.mobile-mode .lane-bars{
+  display:flex !important;
+  position: fixed !important;
+  left: 6px !important;
+  top: calc(var(--safe-top) + 84px) !important;
+  z-index: 99999 !important;
+  gap: 10px !important;
+}
+body.mobile-mode .lane-bar{
+  width: 14px !important;
+  height: 56px !important;
+  border-radius: 9px !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.18) inset, 0 8px 24px rgba(0,0,0,.35);
+}
+body.mobile-mode .lane-bar span{ display:none !important; }
+
+/* main area padding so content isn't under lane bars */
+body.mobile-mode main{
+  margin: 0 !important;
+  padding: 12px 12px calc(18px + var(--safe-bottom)) 28px !important;
+  max-width: 100% !important;
+}
+
+/* Right panel -> stacked top section */
+body.mobile-mode .preview-panel{
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  right: auto !important;
+  top: auto !important;
+  margin: 12px 12px 10px !important;
+  overflow: visible !important;
+}
+body.mobile-mode .preview-title{ font-size: 22px !important; }
+body.mobile-mode #previewImg{
+  width: 100% !important;
+  max-height: 40vh !important;
+  object-fit: contain !important;
+  background: rgba(255,255,255,.02);
+}
+
+/* Content box full width */
+body.mobile-mode .content-box{ width: 100% !important; }
+body.mobile-mode .content-topbar{ flex-wrap: wrap; gap: 8px; }
+body.mobile-mode .pager{ margin-left: 0 !important; width: 100%; justify-content: space-between; }
+body.mobile-mode .pager-info{ min-width: 72px; text-align:center; }
+
+/* Company cards grid */
+body.mobile-mode .menu-scroll{ overflow: visible !important; }
+body.mobile-mode #companyMenu{
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+body.mobile-mode .menu-card{ width: auto !important; }
+body.mobile-mode .menu-thumb{ height: 110px !important; object-fit: cover; }
+@media (max-width: 420px){
+  body.mobile-mode #companyMenu{ grid-template-columns: 1fr !important; }
+  body.mobile-mode .menu-thumb{ height: 140px !important; }
+}
+@media (max-width: 900px) and (orientation: landscape){
+  body.mobile-mode #companyMenu{ grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  body.mobile-mode #previewImg{ max-height: 46vh !important; }
+  body.mobile-mode .lane-bar{ height: 44px !important; }
+}
+
+/* Web mode (force desktop-like) */
+body.web-mode .preview-panel{ position: fixed; }
+</style></head>
+<body>
+<header>
+<div class="header-inner">
+<div class="site-title">尚亦教學資料庫（不附加p5版）</div>
+<div class="header-actions">
+<button class="top-btn" id="btnIntro" type="button">首頁</button>
+<button class="top-btn" id="btnHome" type="button">回到選單</button>
+<button class="top-btn" id="viewToggle" type="button">手機模式</button></div>
+</div>
+</header>
+<!-- 左側 6 條（最上白色：目錄） -->
+<div aria-label="章節選單（第1組）" class="lane-bars" id="laneBars1">
+<button class="lane-bar b0" data-key="directory" type="button"><span>目錄</span></button>
+<button class="lane-bar b1" data-key="soft" type="button"><span>軟體安裝</span></button>
+<button class="lane-bar b2" data-key="motion" type="button"><span>Motion</span></button>
+<button class="lane-bar b3" data-key="io" type="button"><span>I/O訊號</span></button>
+<button class="lane-bar b4" data-key="stage" type="button"><span>Stage</span></button>
+<button class="lane-bar b5" data-key="lane" type="button"><span>Lane</span></button>
+</div>
+<!-- 左側 6 條（第 2 組：首頁第2頁用 / 新增多頁說明） -->
+<div aria-label="章節選單（第2組）" class="lane-bars is-hidden" id="laneBars2">
+<button class="lane-bar b0" data-key2="add1" type="button"><span>新增 1</span></button>
+<button class="lane-bar b1" data-key2="add2" type="button"><span>新增 2</span></button>
+<button class="lane-bar b2" data-key2="add3" type="button"><span>新增 3</span></button>
+<button class="lane-bar b3" data-key2="add4" type="button"><span>新增 4</span></button>
+<button class="lane-bar b4" data-key2="add5" type="button"><span>新增 5</span></button>
+<button class="lane-bar b5" data-key2="add6" type="button"><span>新增 6</span></button>
+</div>
+<!-- 左側 6 條（首頁第1頁：A-1~A-4 各自的伸縮條，內容由 JS 動態切換） -->
+<div aria-label="A 區章節選單（依 A-1~A-4 變更）" class="lane-bars is-hidden" id="laneBarsHomeA"></div>
+<!-- 右側預覽框 -->
+<aside aria-label="右側欄位（首頁預覽 / 章節說明）" class="preview-panel">
+<div class="preview-title" id="previewTitle">首頁</div>
+<div class="preview-box">
+<!-- ✅ 首頁才顯示：預覽圖 -->
+<img alt="預覽圖" id="previewImg"/>
+<!-- ✅ 點進章節後顯示：文字說明（可捲動） -->
+<div class="right-text" id="rightText"></div>
+<div class="preview-hint" id="rightHint">
+      首頁：左側色條可預覽；。<br/>
+</div>
+<div class="menu-box">
+<div class="menu-title">公司頁面</div>
+<div class="menu-scroll" id="menuScroll" title="可用滑鼠滾輪或拖曳來捲動"><div class="menu-list" id="companyMenu">
+<a class="menu-card" draggable="false" href="bs-page-01.html"><img alt="bs-page-01" class="menu-thumb" draggable="false" src="menu/menu-01.jpg"/><span class="menu-text">PAGE 01</span></a>
+<a class="menu-card" draggable="false" href="bs-page-02.html"><img alt="bs-page-02" class="menu-thumb" draggable="false" src="menu/menu-02.jpg"/><span class="menu-text">PAGE 02</span></a>
+<a class="menu-card" draggable="false" href="bs-page-03.html"><img alt="bs-page-03" class="menu-thumb" draggable="false" src="menu/menu-03.jpg"/><span class="menu-text">PAGE 03</span></a>
+<a class="menu-card" draggable="false" href="bs-page-04.html"><img alt="bs-page-04" class="menu-thumb" draggable="false" src="menu/menu-04.jpg"/><span class="menu-text">PAGE 04</span></a>
+<a class="menu-card" draggable="false" href="bs-page-05.html"><img alt="bs-page-05" class="menu-thumb" draggable="false" src="menu/menu-05.jpg"/><span class="menu-text">PAGE 05</span></a>
+<a class="menu-card" draggable="false" href="bs-page-06.html"><img alt="bs-page-06" class="menu-thumb" draggable="false" src="menu/menu-06.jpg"/><span class="menu-text">PAGE 06</span></a>
+<a class="menu-card" draggable="false" href="bs-page-07.html"><img alt="bs-page-07" class="menu-thumb" draggable="false" src="menu/menu-07.jpg"/><span class="menu-text">PAGE 07</span></a>
+<a class="menu-card" draggable="false" href="bs-page-08.html"><img alt="bs-page-08" class="menu-thumb" draggable="false" src="menu/menu-08.jpg"/><span class="menu-text">PAGE 08</span></a>
+</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- 主內容 -->
+<main>
+<div aria-label="教學內容顯示區" class="content-box">
+<div class="content-topbar">
+<div class="content-title" id="contentTitle">首頁</div>
+<div class="pager">
+<button class="pager-btn" id="prevBtn" type="button">◀ 上一頁</button>
+<span class="pager-info" id="pageInfo">- / -</span>
+<button class="pager-btn" id="nextBtn" type="button">下一頁 ▶</button>
+</div>
+</div>
+<!-- 公司簡介（首頁） -->
+<div id="contentHtml">
+<div id="homePage1">
+<div class="intro-grid">
+<!-- ✅ 公司簡介：兩行文字（像小圖一樣） -->
+<div aria-label="內容區（A-1~A-4）" class="intro-card" id="homeAContent">
+<div class="two-line-title">
+<p class="t1" id="homeAContentTitle">A-1</p>
+<p class="t2" id="homeAContentSubtitle">內容區（點右側/下方 A-1~A-4 切換）</p>
+</div>
+<div class="a-content-body" id="homeAContentBody"></div>
+<button class="pager-btn" id="toggleLane1Btn" style="margin-top:12px;" type="button">顯示/隱藏左側章節選單</button>
+</div>
+<!-- 公司大圖（真圖片 + 兩行文字） -->
+<div class="intro-card a-home-card" data-homea="a1" role="button" tabindex="0" title="顯示 A1 內容">
+<img alt="公司形象圖" class="img-card" src="auto-img/page-01/A0/company.jpg"/>
+<div class="caption-2">
+<p class="c1">Q6Q7教學流程</p>
+<p class="c2">自動化教學調試資料庫</p>
+</div>
+</div>
+</div>
+<!-- ✅ 3 張小圖（真圖片 + 兩行文字） -->
+<!-- ✅ A/B/C/D 連結：把 A.html / B.html / C.html / D.html 改成你的實際網頁檔名或網址 -->
+<div class="intro-features">
+<div class="intro-card a-home-card" data-homea="a2" role="button" tabindex="0" title="顯示 A2 內容">
+<img alt="特色圖片 1" class="img-card" src="auto-img/page-01/A0/feature-01.jpg"/>
+<div class="caption-2">
+<p class="c1">微鐵克(待完善)</p>
+<p class="c2">機櫃相關，技術教學資料</p>
+</div>
+</div>
+<div class="intro-card a-home-card" data-homea="a3" role="button" tabindex="0" title="顯示 A3 內容">
+<img alt="特色圖片 2" class="img-card" src="auto-img/page-01/A0/feature-02.jpg"/>
+<div class="caption-2">
+<p class="c1">HS線教學文件 (待完善)</p>
+<p class="c2">檢驗技術及注意事項</p>
+</div>
+</div>
+<div class="intro-card a-home-card" data-homea="a4" role="button" tabindex="0" title="顯示 A4 內容">
+<img alt="特色圖片 3" class="img-card" src="auto-img/page-01/A0/feature-03.jpg"/>
+<div class="caption-2">
+<p class="c1">備用連結 (待相關部門需求)</p>
+<p class="c2">後續擴充使用</p>
+</div>
+</div>
+</div>
+</div><!-- /#homePage1 -->
+<!-- 🔥 首頁第 2 頁（之後你可以在這裡放新圖片/新卡片） -->
+<div id="homePage2" style="display:none;">
+<div class="intro-grid">
+<!-- ✅ 第2頁：內容區（A-5~A-8） -->
+<div aria-label="內容區（A-5~A-8）" class="intro-card" id="homeBContent">
+<div class="two-line-title">
+<p class="t1" id="homeBContentTitle">A-5</p>
+<p class="t2" id="homeBContentSubtitle">內容區（點右側/下方 A-5~A-8 切換）</p>
+</div>
+<div class="a-content-body" id="homeBContentBody"></div>
+</div>
+<!-- 大圖卡（A-5） -->
+<div class="intro-card a-home-card" data-homea="a5" role="button" tabindex="0" title="顯示 A5 內容">
+<img alt="A-5 大圖" class="img-card" src="auto-img/page-01/A0/company-02.jpg"/>
+<div class="caption-2">
+<p class="c1">A-5</p>
+<p class="c2">點擊顯示 A-5 內容</p>
+</div>
+</div>
+</div>
+<!-- ✅ 下方 3 張卡（A-6/A-7/A-8） -->
+<div class="intro-features">
+<div class="intro-card a-home-card" data-homea="a6" role="button" tabindex="0" title="顯示 A6 內容">
+<img alt="A-6 圖片" class="img-card" src="auto-img/page-01/A0/feature-04.jpg"/>
+<div class="caption-2">
+<p class="c1">A-6</p>
+<p class="c2">點擊顯示 A-6 內容</p>
+</div>
+</div>
+<div class="intro-card a-home-card" data-homea="a7" role="button" tabindex="0" title="顯示 A7 內容">
+<img alt="A-7 圖片" class="img-card" src="auto-img/page-01/A0/feature-05.jpg"/>
+<div class="caption-2">
+<p class="c1">A-7</p>
+<p class="c2">點擊顯示 A-7 內容</p>
+</div>
+</div>
+<div class="intro-card a-home-card" data-homea="a8" role="button" tabindex="0" title="顯示 A8 內容">
+<img alt="A-8 圖片" class="img-card" src="auto-img/page-01/A0/feature-06.jpg"/>
+<div class="caption-2">
+<p class="c1">A-8</p>
+<p class="c2">點擊顯示 A-8 內容</p>
+</div>
+</div>
+</div>
+</div><!-- /#homePage2 -->
+</div>
+<!-- 圖片模式 -->
+<img alt="教學內容" id="contentImg"/>
+</div>
+</main>
+<script>
+  const previewTitle = document.getElementById("previewTitle");
+  const previewImg   = document.getElementById("previewImg");
+  const rightText    = document.getElementById("rightText");
+  const rightHint    = document.getElementById("rightHint");
+  const menuBox     = document.querySelector(".menu-box");
+  const contentTitle = document.getElementById("contentTitle");
+  const contentImg   = document.getElementById("contentImg");
+  const contentHtml  = document.getElementById("contentHtml");
+  const prevBtn      = document.getElementById("prevBtn");
+  const nextBtn      = document.getElementById("nextBtn");
+  const pageInfo     = document.getElementById("pageInfo");
+  const btnIntro     = document.getElementById("btnIntro");
+  const btnHome      = document.getElementById("btnHome");
+
+  // ✅ 右側標題「頁碼字樣」格式（想改成別的字，就改這裡）
+  function pageBadge(n){
+    return `第 ${n} 頁`; // 例如改成：`P${n}` 或 `(${n})`
+  }
+
+
+  // 你的圖片命名：soft-01.png 這種
+  function buildPages(prefix, count, ext="png", delimiter="-", baseDir="auto-img/page-01"){
+    const arr = [];
+    for(let i=1;i<=count;i++){
+      const n = String(i).padStart(2,"0");
+      arr.push(`${baseDir}/${prefix}${delimiter}${n}.${ext}`);
+    }
+    return arr;
+  }
+
+  const HOME = { title:"資料庫說明", type:"html" };
+  const HOME_PAGES = 2; // 🔥 首頁頁數（之後要 3 頁就改成 3）
+
+  const DIRECTORY = {
+    title: "目錄",
+    type: "images",
+    pages: ["auto-img/page-01/A1/directory.png"]
+  };
+
+  // ✅ 頁數請依你實際修改
+  const LESSONS = {
+    soft:  { title:"軟體安裝", type:"images", pages: buildPages("soft", 14) },
+    motion:{ title:"Motion",   type:"images", pages: buildPages("motion", 6) },
+    io:    { title:"I/O訊號",  type:"images", pages: buildPages("io", 9) },
+    stage: { title:"Stage",    type:"images", pages: buildPages("stage", 14) },
+    lane:  { title:"Lane",     type:"images", pages: buildPages("lane", 4) },
+  };
+
+  // ✅ 每個 A 各自一套圖片：把圖片放在 auto-img/page-01/A1、auto-img/page-01/A2、auto-img/page-01/A3、auto-img/page-01/A4
+  //    並且檔名不變（例：auto-img/page-01/A1/soft-01.png ...）
+  const A_FOLDERS = { a1:"A1", a2:"A2", a3:"A3", a4:"A4", a5:"A5", a6:"A6", a7:"A7", a8:"A8" };
+  const PER_A_COUNTS = { soft:14, motion:6, io:9, stage:14, lane:4 }; // 依你原本章節頁數
+
+  function resolveHomeAAction(action){
+    if (!action) return action;
+    if (action.startsWith("homea:")) return action;
+
+    const a = ((pageIndex === 1 ? (homeBKey || "a5") : (homeAKey || "a1"))).toLowerCase();
+
+    // 這些章節在 auto-img/page-01/A1~A4 下面各一套（檔名不變）
+    const perA = ["soft","motion","io","stage","lane","directory"];
+    if (perA.includes(action)){
+      // directory.png 不走 buildPages（不是 directory-01）
+      if (action === "directory") return `${a}_directory`; // 例：a1_directory
+      return `${a}_${action}`; // 例：a4_soft
+    }
+    return action;
+  }
+
+
+  // 🔥 首頁第2頁新增的 6 個「多頁說明」章節（你之後把圖片放進 auto-img/page-01/）
+  // 命名規則（預設）：add1-01.png、add1-02.png...（頁數請自行改）
+  const ADDITIONAL = {
+    add1: { title:"新增 1", type:"images", pages: buildPages("add1", 1) },
+    add2: { title:"新增 2", type:"images", pages: buildPages("add2", 1) },
+    add3: { title:"新增 3", type:"images", pages: buildPages("add3", 1) },
+    add4: { title:"新增 4", type:"images", pages: buildPages("add4", 1) },
+    add5: { title:"新增 5", type:"images", pages: buildPages("add5", 1) },
+    add6: { title:"新增 6", type:"images", pages: buildPages("add6", 1) },
+  };
+
+  // 🔥 第2組章節的右側說明（可自行修改）
+  const ADD_DESCS = {
+    add1:{ title:"新增 1 - 操作說明", default:`<h3>新增 1</h3><div class="muted">（尚未填寫說明）</div>`, pages:[`<h3>新增 1 - 第 1 頁</h3><div class="muted">（可在這裡填寫第 1 頁說明）</div>`]},
+    add2:{ title:"新增 2 - 操作說明", default:`<h3>新增 2</h3><div class="muted">（尚未填寫說明）</div>`, pages:[`<h3>新增 2 - 第 1 頁</h3><div class="muted">（可在這裡填寫第 1 頁說明）</div>`]},
+    add3:{ title:"新增 3 - 操作說明", default:`<h3>新增 3</h3><div class="muted">（尚未填寫說明）</div>`, pages:[`<h3>新增 3 - 第 1 頁</h3><div class="muted">（可在這裡填寫第 1 頁說明）</div>`]},
+    add4:{ title:"新增 4 - 操作說明", default:`<h3>新增 4</h3><div class="muted">（尚未填寫說明）</div>`, pages:[`<h3>新增 4 - 第 1 頁</h3><div class="muted">（可在這裡填寫第 1 頁說明）</div>`]},
+    add5:{ title:"新增 5 - 操作說明", default:`<h3>新增 5</h3><div class="muted">（尚未填寫說明）</div>`, pages:[`<h3>新增 5 - 第 1 頁</h3><div class="muted">（可在這裡填寫第 1 頁說明）</div>`]},
+    add6:{ title:"新增 6 - 操作說明", default:`<h3>新增 6</h3><div class="muted">（尚未填寫說明）</div>`, pages:[`<h3>新增 6 - 第 1 頁</h3><div class="muted">（可在這裡填寫第 1 頁說明）</div>`]}
+  };
+
+  // ===== A 區內容（首頁第2頁：A-1~A-4 切換內容）=====
+  const A_CONTENTS = {
+    a1: {
+      title: "Q6Q7/教學流程",
+      subtitle: "點左側頁籤進入章節；可預覽第一頁並翻頁查看完整教學",
+      html: `
+        <h3>按下列步驟依序操作：</h3>
+        <ul>
+          <li>軟體安裝：＿＿＿＿＿＿</li>
+            <li>Motion：＿＿＿＿＿＿</li>
+            <li>I/O確認：＿＿＿＿＿＿</li>
+            <li>STAGE 調試：＿＿＿＿＿＿</li>
+            <li>LANE調試：＿＿＿＿＿＿</li>
+        </ul>
+      `
+    },
+    a2: {
+      title: "A-2",
+      subtitle: "點 A-2 後顯示這段",
+      html: `
+        <h3>A-2</h3>
+        <div class="muted">（尚未填寫內容）</div>
+      `
+    },
+    a3: {
+      title: "A-3",
+      subtitle: "點 A-3 後顯示這段",
+      html: `
+        <h3>A-3</h3>
+        <div class="muted">（尚未填寫內容）</div>
+      `
+    },
+    a4: {
+      title: "A-4",
+      subtitle: "點 A-4 後顯示這段",
+      html: `
+        <h3>A-4</h3>
+        <div class="muted">（尚未填寫內容）</div>
+      `
+    },
+    a5: {
+      title: "A-5",
+      subtitle: "點 A-5 後顯示這段",
+      html: `
+        <h3>A-5</h3>
+        <div class="muted">（尚未填寫內容）</div>
+      `
+    },
+    a6: {
+      title: "A-6",
+      subtitle: "點 A-6 後顯示這段",
+      html: `
+        <h3>A-6</h3>
+        <div class="muted">（尚未填寫內容）</div>
+      `
+    },
+    a7: {
+      title: "A-7",
+      subtitle: "點 A-7 後顯示這段",
+      html: `
+        <h3>A-7</h3>
+        <div class="muted">（尚未填寫內容）</div>
+      `
+    },
+    a8: {
+      title: "A-8",
+      subtitle: "點 A-8 後顯示這段",
+      html: `
+        <h3>A-8</h3>
+        <div class="muted">（尚未填寫內容）</div>
+      `
+    },
+  };
+
+  function setAContent(key){
+    const data = A_CONTENTS[key];
+    if (!data) return;
+
+    const titleEl = document.getElementById("aContentTitle");
+    const subEl   = document.getElementById("aContentSubtitle");
+    const bodyEl  = document.getElementById("aContentBody");
+    if (!titleEl || !subEl || !bodyEl) return;
+
+    titleEl.textContent = data.title;
+    subEl.textContent = data.subtitle;
+    bodyEl.innerHTML = data.html;
+    homeAKey = key;
+
+    // active 樣式
+    document.querySelectorAll(".a-btn").forEach(b => {
+      b.classList.toggle("is-active", b.dataset.a === key);
+    });
+  }
+
+
+  // ===== 首頁第1頁：黃圈內容區（A-1~A-4 切換）=====
+  function setHomeContent(key){
+    laneMode = "homeA";
+    const data = A_CONTENTS[key];
+    if (!data) return;
+
+    const isPage1 = (pageIndex === 0); // 首頁第1頁：A-1~A-4， 第2頁：A-5~A-8
+    const titleId = isPage1 ? "homeAContentTitle" : "homeBContentTitle";
+    const subId   = isPage1 ? "homeAContentSubtitle" : "homeBContentSubtitle";
+    const bodyId  = isPage1 ? "homeAContentBody" : "homeBContentBody";
+
+    const titleEl = document.getElementById(titleId);
+    const subEl   = document.getElementById(subId);
+    const bodyEl  = document.getElementById(bodyId);
+    if (!titleEl || !subEl || !bodyEl) return;
+
+    titleEl.textContent = data.title;
+    subEl.textContent   = data.subtitle;
+    bodyEl.innerHTML    = data.html;
+
+    if (isPage1){ homeAKey = key; } else { homeBKey = key; }
+
+    // ✅ 同步左側伸縮條（依 A-1~A-8 變更）
+    if (currentKey === "home"){
+      showHomeALaneBars();
+    }
+
+    // active 樣式（只套用在當前頁的卡片）
+    const pageEl = document.getElementById(isPage1 ? "homePage1" : "homePage2");
+    if (pageEl){
+      pageEl.querySelectorAll(".a-home-card[data-homea]").forEach(card => {
+        card.classList.toggle("is-active", card.dataset.homea === key);
+      });
+    }
+  }
+
+  // 向下相容：舊函式名仍可呼叫
+  function setHomeAContent(key){
+    setHomeContent(key);
+  }
+
+  function bindHomeACards(){
+    document.querySelectorAll(".a-home-card[data-homea]").forEach(card => {
+      const key = card.dataset.homea;
+      const go = () => {
+        if (currentKey !== "home") return;
+        const inPage1 = !!card.closest("#homePage1");
+        const inPage2 = !!card.closest("#homePage2");
+        if (pageIndex === 0 && !inPage1) return;
+        if (pageIndex === 1 && !inPage2) return;
+        if (pageIndex !== 0 && pageIndex !== 1) return;
+        setHomeContent(key);
+      };
+      card.addEventListener("click", go);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " "){
+          e.preventDefault();
+          go();
+        }
+      });
+    });
+  }
+
+  // ✅ 章節右側「文字說明」：你可以自行修改內容
+  const DESCS = {
+  directory: {
+    title: "目錄說明",
+    default: `
+      <h3>目錄</h3>
+      <div class="muted">點左側章節進入內容；使用上一頁/下一頁或左右鍵翻頁。</div>
+    `,
+    pages: [
+      `<h3>目錄（第 1 頁）</h3><div class="muted">（可1111111在這裡填寫目錄頁說明）</div>`
+    ]
+  },
+
+  soft: {
+    title: "軟體安裝 - 操作說明",
+    default: `
+      <h3>軟體安裝</h3>
+      <div class="muted">（此頁尚未填寫說明）</div>
+    `,
+    pages: [
+      `<h3>軟體安裝 - 第 1 頁</h3><div class="muted">
+	<p>1.文件夾內有各個機型安裝軟件</p>
+	  <p>2.7Q7請選擇7Q7文件</p>
+	  <P>3.7Q6機型請選擇7Q6文件</p>
+	  <P>3.7P5機型請選擇7P5文件</p>
+	</div>`,
+      `<h3>軟體安裝 - 第 2 頁</h3><div class="muted">（可在這裡填寫第 2 頁說明）</div>`,
+	  `<h3>軟體安裝 - 第 3 頁</h3><div class="muted">（可在這裡填寫第3 頁說明）</div>`
+      // ...依頁數繼續新增（索引 0 = 第1頁）
+    ]
+  },
+
+  motion: {
+    title: "Motion - 操作說明",
+    default: `<h3>Motion</h3><div class="muted">（此頁尚未填寫說明）</div>`,
+    pages: [
+      `<h3>Motion - 第 1 頁</h3><div class="muted">（可在這裡填寫第 1 頁說明）</div>`
+    ]
+  },
+
+  io: {
+    title: "I/O 訊號 - 操作說明",
+    default: `<h3>I/O 訊號</h3><div class="muted">（此頁尚未填寫說明）</div>`,
+    pages: [
+      `<h3>I/O 訊號 - 第 1 頁</h3><div class="muted">（可在這裡填寫第 1 頁說明）</div>`
+    ]
+  },
+
+  stage: {
+    title: "Stage - 操作說明",
+    default: `<h3>Stage</h3><div class="muted">（此頁尚未填寫說明）</div>`,
+    pages: [
+      `<h3>Stage - 第 1 頁</h3><div class="muted"><P>1.先輸入密碼取得教導權限</P><P>2.選擇自動模式</P><P>3.選擇系統復歸</P><P>4.等待復歸結束</P>
+	  </div>`,
+	  `<h3>軟體安裝 - 第 2 頁</h3><div class="muted">（可在這裡填寫第2 頁說明）</div>`
+    ]
+  },
+
+  lane: {
+    title: "Lane - 操作說明",
+    default: `<h3>Lane</h3><div class="muted">（此頁尚未填寫說明）</div>`,
+    pages: [
+      `<h3>Lane - 第 1 頁</h3><div class="muted">（可在這裡填寫第 1 頁說明）</div>`
+    ]
+  }
+};
+
+// ✅ 每個 A（A1/A2/A3/A4）各自一套「右側說明」：
+// - 當 currentKey 是 a1_soft / a2_stage / a4_directory ... 時，會優先讀這裡
+// - 你原本寫在 DESCS 裡的內容我先放到 a1（A1）當作範例；A2~A4 請自行填寫
+const A_DESCS = {
+  a1: {
+    directory: DESCS.directory,
+    soft: DESCS.soft,
+    motion: DESCS.motion,
+    io: DESCS.io,
+    stage: DESCS.stage,
+    lane: DESCS.lane,
+  },
+  a2: {
+    directory: { title: "A-2｜目錄 - 操作說明", default: `<h3>A-2｜目錄</h3><div class="muted">（此頁尚未填寫說明）</div>`, pages: [] },
+    soft:      { title: "A-2｜軟體安裝 - 操作說明", default: `<h3>A-2｜軟體安裝</h3><div class="muted">（此頁尚未填寫說明）</div>`, pages: [] },
+    motion:    { title: "A-2｜Motion - 操作說明", default: `<h3>A-2｜Motion</h3><div class="muted">（此頁尚未填寫說明）</div>`, pages: [] },
+    io:        { title: "A-2｜I/O 訊號 - 操作說明", default: `<h3>A-2｜I/O 訊號</h3><div class="muted">（此頁尚未填寫說明）</div>`, pages: [] },
+    stage:     { title: "A-2｜Stage - 操作說明", default: `<h3>A-2｜Stage</h3><div class="muted">（此頁尚未填寫說明）</div>`, pages: [] },
+    lane:      { title: "A-2｜Lane - 操作說明", default: `<h3>A-2｜Lane</h3><div class="muted">（此頁尚未填寫說明）</div>`, pages: [] },
+  },
+  a3: {
+    directory: { title: "A-3｜目錄 - 操作說明", default: `<h3>A-3｜目錄</h3><div class="muted">（此頁尚未填寫說明）</div>`, pages: [] },
+    soft:      { title: "A-3｜軟體安裝 - 操作說明", default: `<h3>A-3｜軟體安裝</h3><div class="muted">（此頁尚未填寫說明）</div>`, pages: [] },
+    motion:    { title: "A-3｜Motion - 操作說明", default: `<h3>A-3｜Motion</h3><div class="muted">（此頁尚未填寫說明）</div>`, pages: [] },
+    io:        { title: "A-3｜I/O 訊號 - 操作說明", default: `<h3>A-3｜I/O 訊號</h3><div class="muted">（此頁尚未填寫說明）</div>`, pages: [] },
+    stage:     { title: "A-3｜Stage - 操作說明", default: `<h3>A-3｜Stage</h3><div class="muted">（此頁尚未填寫說明）</div>`, pages: [] },
+    lane:      { title: "A-3｜Lane - 操作說明", default: `<h3>A-3｜Lane</h3><div class="muted">（此頁尚未填寫說明）</div>`, pages: [] },
+  },
+  a4: {
+    directory: { title: "A-4｜目錄 - 操作說明", default: `<h3>A-4｜目錄</h3><div class="muted">（此頁尚未填寫說明）</div>`, pages: [] },
+    soft:      { title: "A-4｜軟體安裝 - 操作說明", default: `<h3>A-4｜軟體安裝</h3><div class="muted">（此頁尚未填寫說明）</div>`, pages: [] },
+    motion:    { title: "A-4｜Motion - 操作說明", default: `<h3>A-4｜Motion</h3><div class="muted">（此頁尚未填寫說明）</div>`, pages: [] },
+    io:        { title: "A-4｜I/O 訊號 - 操作說明", default: `<h3>A-4｜I/O 訊號</h3><div class="muted">（此頁尚未填寫說明）</div>`, pages: [] },
+    stage:     { title: "A-4｜Stage - 操作說明", default: `<h3>A-4｜Stage</h3><div class="muted">（此頁尚未填寫說明）</div>`, pages: [] },
+    lane:      { title: "A-4｜Lane - 操作說明", default: `<h3>A-4｜Lane</h3><div class="muted">（此頁尚未填寫說明）</div>`, pages: [] },
+  },
+};
+
+
+
+  let currentKey = "home";
+  let pageIndex = 0;
+  let homeAKey = "a1";
+  let homeBKey = "a5";
+  let laneMode = "homeA"; // homeA = 使用 A-1~A-4 專屬伸縮條；lesson = 使用原本章節伸縮條
+
+  // ===== 左側伸縮條：顯示/隱藏（首頁用）=====
+  const laneBars1 = document.getElementById("laneBars1");
+  const laneBars2 = document.getElementById("laneBars2");
+  const laneBarsHomeA = document.getElementById("laneBarsHomeA");
+
+  function hideAllLaneBars(){
+    if (laneBars1) laneBars1.classList.add("is-hidden");
+    if (laneBars2) laneBars2.classList.add("is-hidden");
+    if (laneBarsHomeA) laneBarsHomeA.classList.add("is-hidden");
+  }
+// ✅ 依目前畫面同步左側伸縮條顯示（教學畫面也維持可切換）
+function syncLaneBars(){
+  // 先全部隱藏，再依狀態打開該顯示的那一組
+  hideAllLaneBars();
+
+  // 首頁
+  if (currentKey === "home"){
+    laneMode = "homeA"; // 回到首頁時，預設使用 A 專屬伸縮條
+    if (pageIndex === 0){
+      if (laneBarsHomeA) laneBarsHomeA.classList.remove("is-hidden");
+      const k = (pageIndex === 1) ? (homeBKey || "a5") : (homeAKey || "a1");
+    renderHomeALaneBars(k);
+    } else {
+      // 首頁第2頁（若有用）
+      if (laneBars2) laneBars2.classList.remove("is-hidden");
+    }
+    return;
+  }
+
+  // 新增章節（add1~add6）
+  if (typeof ADDITIONAL !== "undefined" && ADDITIONAL[currentKey]){
+    laneMode = "additional";
+    if (laneBars2) laneBars2.classList.remove("is-hidden");
+    return;
+  }
+
+  // 其餘章節（directory/soft/motion/io/stage/lane...）
+  if (laneMode === "homeA"){
+    // ✅ 從 A-1~A-4 的伸縮條進入章節時：仍維持該 A 的伸縮條，方便切換
+    if (laneBarsHomeA) laneBarsHomeA.classList.remove("is-hidden");
+    renderHomeALaneBars(homeAKey || "a1");
+    return;
+  }
+
+  // ✅ 直接用原本章節伸縮條（laneBars1）
+  if (laneBars1) laneBars1.classList.remove("is-hidden");
+}
+
+  function toggleLaneBars1(){
+    if (!laneBars1) return;
+    if (laneBars2) laneBars2.classList.add("is-hidden");
+    laneBars1.classList.toggle("is-hidden");
+  }
+  function toggleLaneBars2(){
+    if (!laneBars2) return;
+    if (laneBars1) laneBars1.classList.add("is-hidden");
+    laneBars2.classList.toggle("is-hidden");
+  }
+
+
+  // ===== 首頁第1頁：A-1/A-2/A-3/A-4 各自的「伸縮條」設定 =====
+  // 你可以在這裡改每個 A 的伸縮條內容：
+  // - label：顯示文字
+  // - cls：色條顏色（b0~b5）
+  // - action：點擊行為
+  //    - 填現有章節 key（directory/soft/motion/io/stage/lane 或 add1~add6）→ 會進入該章節圖片翻頁
+  //    - 填 "homea:a1" / "homea:a2" ... → 只切換黃圈內容，不離開首頁
+  const HOME_A_LANES = {
+    a1: [
+      { label: "｜目錄", cls: "b0", action: "directory" },
+      { label: "｜軟體安裝", cls: "b1", action: "soft" },
+      { label: "｜Motion", cls: "b2", action: "motion" },
+      { label: "｜I/O", cls: "b3", action: "io" },
+      { label: "｜Stage", cls: "b4", action: "stage" },
+      { label: "｜Lane", cls: "b5", action: "lane" },
+    ],
+    a2: [
+      { label: "｜目錄", cls: "b0", action: "directory" },
+      { label: "｜軟體安裝", cls: "b1", action: "soft" },
+      { label: "｜Motion", cls: "b2", action: "motion" },
+      { label: "｜I/O", cls: "b3", action: "io" },
+      { label: "｜Stage", cls: "b4", action: "stage" },
+      { label: "｜Lane", cls: "b5", action: "lane" },
+    ],
+    a3: [
+      { label: "｜目錄", cls: "b0", action: "directory" },
+      { label: "｜軟體安裝", cls: "b1", action: "soft" },
+      { label: "｜Motion", cls: "b2", action: "motion" },
+      { label: "｜I/O", cls: "b3", action: "io" },
+      { label: "｜Stage", cls: "b4", action: "stage" },
+      { label: "｜Lane", cls: "b5", action: "lane" },
+    ],
+    a4: [
+      { label: "｜目錄", cls: "b0", action: "directory" },
+      { label: "｜軟體安裝", cls: "b1", action: "soft" },
+      { label: "｜Motion", cls: "b2", action: "motion" },
+      { label: "｜I/O", cls: "b3", action: "io" },
+      { label: "｜Stage", cls: "b4", action: "stage" },
+      { label: "｜Lane", cls: "b5", action: "lane" },
+    ],
+    a5: [
+      { label: "｜目錄", cls: "b0", action: "directory" },
+      { label: "｜軟體安裝", cls: "b1", action: "soft" },
+      { label: "｜Motion", cls: "b2", action: "motion" },
+      { label: "｜I/O", cls: "b3", action: "io" },
+      { label: "｜Stage", cls: "b4", action: "stage" },
+      { label: "｜Lane", cls: "b5", action: "lane" },
+    ],
+    a6: [
+      { label: "｜目錄", cls: "b0", action: "directory" },
+      { label: "｜軟體安裝", cls: "b1", action: "soft" },
+      { label: "｜Motion", cls: "b2", action: "motion" },
+      { label: "｜I/O", cls: "b3", action: "io" },
+      { label: "｜Stage", cls: "b4", action: "stage" },
+      { label: "｜Lane", cls: "b5", action: "lane" },
+    ],
+    a7: [
+      { label: "｜目錄", cls: "b0", action: "directory" },
+      { label: "｜軟體安裝", cls: "b1", action: "soft" },
+      { label: "｜Motion", cls: "b2", action: "motion" },
+      { label: "｜I/O", cls: "b3", action: "io" },
+      { label: "｜Stage", cls: "b4", action: "stage" },
+      { label: "｜Lane", cls: "b5", action: "lane" },
+    ],
+    a8: [
+      { label: "｜目錄", cls: "b0", action: "directory" },
+      { label: "｜軟體安裝", cls: "b1", action: "soft" },
+      { label: "｜Motion", cls: "b2", action: "motion" },
+      { label: "｜I/O", cls: "b3", action: "io" },
+      { label: "｜Stage", cls: "b4", action: "stage" },
+      { label: "｜Lane", cls: "b5", action: "lane" },
+    ],
+  };
+
+  function renderHomeALaneBars(activeAKey){
+    if (!laneBarsHomeA) return;
+    const lanes = HOME_A_LANES[activeAKey] || HOME_A_LANES["a1"];
+    laneBarsHomeA.innerHTML = lanes.map(item => {
+      const safeLabel = String(item.label || "").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      const cls = item.cls || "b1";
+      const action = item.action || "";
+      return `<button class="lane-bar ${cls}" type="button" data-action="${action}"><span>${safeLabel}</span></button>`;
+    }).join("");
+
+    // 綁定事件
+    laneBarsHomeA.querySelectorAll(".lane-bar").forEach(btn => {
+      const action = btn.dataset.action || "";
+
+      btn.addEventListener("click", () => {
+        // ✅ A 專屬伸縮條：在首頁 or 教學畫面都可用（維持同一套方便切換）
+
+        // 1) 只切換黃圈內容（回到首頁第 1 頁）
+        if (action.startsWith("homea:")){
+          const k = action.split(":")[1];
+          if (k){
+            laneMode = "homeA";
+            currentKey = "home";
+            pageIndex = 0;
+            setHomeAContent(k);
+            render();
+          }
+          return;
+        }
+
+        // 2) 進入章節/新增章節（會依 homeAKey 解析到 auto-img/page-01/A1~A4）
+        if (action){
+          const resolved = resolveHomeAAction(action);
+          laneMode = (typeof ADDITIONAL !== "undefined" && ADDITIONAL[resolved]) ? "additional" : "homeA";
+          currentKey = resolved;
+          pageIndex = 0;
+          render();
+        }
+      });
+
+      // 滑過可預覽（若 action 對應到圖片章節）
+      btn.addEventListener("mouseenter", () => {
+        if (currentKey !== "home") return;
+        if (pageIndex !== 0) return;
+
+        // homea: 不做預覽
+        if (action.startsWith("homea:")) return;
+
+        const resolved = resolveHomeAAction(action);
+        const sec = getSectionByKey(resolved);
+        if (!sec || sec.type !== "images") return;
+
+        previewImg.style.display = "block";
+        rightText.style.display = "none";
+    if (menuBox) menuBox.style.display = "flex";
+        previewTitle.textContent = sec.title;
+        setImgSafe(previewImg, sec.pages[0]);
+      });
+    });
+  }
+
+  function showHomeALaneBars(){
+    if (laneBars1) laneBars1.classList.add("is-hidden");
+    if (laneBars2) laneBars2.classList.add("is-hidden");
+    if (laneBarsHomeA) laneBarsHomeA.classList.remove("is-hidden");
+    renderHomeALaneBars(homeAKey || "a1");
+  }
+
+  function hideHomeALaneBars(){
+    if (laneBarsHomeA) laneBarsHomeA.classList.add("is-hidden");
+  }
+
+
+
+  function getSectionByKey(key){
+    if (key === "home") return HOME;
+    if (key === "directory") return DIRECTORY;
+    if (ADDITIONAL[key]) return ADDITIONAL[key];
+
+    // ✅ A1/A2/A3/A4 各自章節（例：a4_soft）→ 讀 auto-img/page-01/A4/soft-01.png ...
+    
+    // ✅ A1/A2/A3/A4 各自「目錄/說明」單張（directory.png）
+    const md = /^a([1-8])_directory$/.exec(key);
+    if (md){
+      const aKey = `a${md[1]}`;
+      const folder = (typeof A_FOLDERS !== "undefined" && A_FOLDERS[aKey]) ? A_FOLDERS[aKey] : aKey.toUpperCase();
+      return {
+        title: `｜目錄`,
+        type: "images",
+        pages: [`auto-img/page-01/${folder}/directory.png`]
+      };
+    }
+
+const m = /^a([1-8])_(soft|motion|io|stage|lane)$/.exec(key);
+    if (m){
+      const aKey = `a${m[1]}`;
+      const base = m[2];
+      const folder = (typeof A_FOLDERS !== "undefined" && A_FOLDERS[aKey]) ? A_FOLDERS[aKey] : aKey.toUpperCase();
+      const baseInfo = LESSONS[base];
+      const count = (typeof PER_A_COUNTS !== "undefined" && PER_A_COUNTS[base]) ? PER_A_COUNTS[base] : (baseInfo?.pages?.length || 1);
+
+      // 盡量沿用原本的副檔名（若原本 soft-01 是 jpg 就會跟著用 jpg）
+      let ext = "png";
+      if (baseInfo?.pages?.[0]){
+        const mm = /\.([a-zA-Z0-9]+)$/.exec(baseInfo.pages[0]);
+        if (mm) ext = mm[1];
+      }
+
+      return {
+        title: `${aKey.toUpperCase()}｜${baseInfo ? baseInfo.title : base}`,
+        type: "images",
+        pages: buildPages(base, count, ext, "-", `auto-img/page-01/${folder}`)
+      };
+    }
+
+    return LESSONS[key];
+  }
+
+  function setImgSafe(imgEl, src){
+    imgEl.onerror = () => console.error("圖片載入失敗：", src);
+    imgEl.src = src;
+  }
+
+  function showHtmlMode(){
+    // 主內容：顯示首頁（HTML）
+    contentHtml.style.display = "block";
+    contentImg.style.display = "none";
+
+    // 🔥 首頁也支援翻頁（不影響章節圖片翻頁）
+    const total = HOME_PAGES || 1;
+    if (pageIndex < 0) pageIndex = 0;
+    if (pageIndex > total - 1) pageIndex = total - 1;
+
+    pageInfo.textContent = (total > 1) ? `${pageIndex + 1} / ${total}` : "- / -";
+    prevBtn.disabled = (total <= 1) || (pageIndex === 0);
+    nextBtn.disabled = (total <= 1) || (pageIndex === total - 1);
+
+    // 切換首頁分頁內容（homePage1 / homePage2）
+    const p1 = document.getElementById("homePage1");
+    const p2 = document.getElementById("homePage2");
+    if (p1) p1.style.display = (pageIndex === 0) ? "block" : "none";
+    if (p2) p2.style.display = (pageIndex === 1) ? "block" : "none";
+
+    // ✅ 首頁第1頁：預設/維持顯示 A-1~A-4 的內容（黃圈區）
+    if (pageIndex === 0){ setHomeAContent(homeAKey || "a1"); }
+
+    // ✅ 首頁第2頁：預設/維持顯示 A-5~A-8 的內容
+    if (pageIndex === 1){ setHomeContent(homeBKey || "a5"); }
+
+/* laneBars page sync（首頁自動顯示） */
+    if (pageIndex === 0 || pageIndex === 1){
+      showHomeALaneBars(); // ✅ 首頁：依 A-1~A-8 切換伸縮條
+    }
+    // ✅ 右側：首頁顯示「預覽圖」，隱藏文字說明
+    previewImg.style.display = "block";
+    rightText.style.display = "none";
+    if (menuBox) menuBox.style.display = "flex";
+
+    // ✅ 只在首頁顯示提示文字
+    rightHint.style.display = "block";
+    previewTitle.textContent = "預覽";
+    setImgSafe(previewImg, "auto-img/page-01/directory.png"); // 首頁預設預覽目錄圖
+  }
+
+  function showImageMode(sec){
+    // 主內容：顯示圖片
+    contentHtml.style.display = "none";
+    contentImg.style.display = "block";
+
+    const total = sec.pages.length;
+    if (pageIndex < 0) pageIndex = 0;
+    if (pageIndex > total - 1) pageIndex = total - 1;
+
+    setImgSafe(contentImg, sec.pages[pageIndex]);
+
+    pageInfo.textContent = `${pageIndex + 1} / ${total}`;
+    prevBtn.disabled = pageIndex === 0;
+    nextBtn.disabled = pageIndex === total - 1;
+
+    // ✅ 右側：章節顯示「文字說明」（每頁不同），隱藏預覽圖
+    previewImg.style.display = "none";
+    rightText.style.display = "block";
+    if (menuBox) menuBox.style.display = "none";
+
+        // ✅ 進入章節後隱藏首頁提示文字
+    rightHint.style.display = "none";
+const isAdditional = !!(typeof ADDITIONAL !== "undefined" && ADDITIONAL[currentKey]);
+
+    // ✅ 右側說明：支援 A1/A2/A3/A4 各自一套
+    let d = null;
+    if (isAdditional){
+      d = ADD_DESCS[currentKey] || null;
+    } else {
+      // a1_soft / a2_stage / a4_directory ...
+      const ma = /^a([1-4])_(directory|soft|motion|io|stage|lane)$/.exec(currentKey);
+      if (ma){
+        const aKey = `a${ma[1]}`;
+        const base = ma[2];
+        d = (typeof A_DESCS !== "undefined" && A_DESCS[aKey] && A_DESCS[aKey][base]) ? A_DESCS[aKey][base] : (DESCS[base] || null);
+      } else {
+        d = DESCS[currentKey] || null;
+      }
+    }
+    const pageNo = pageIndex + 1;
+
+    if (d){
+      previewTitle.innerHTML = `${d.title}<span class="page-tag">${pageBadge(pageNo)}</span>`;
+      const html = (d.pages && d.pages[pageIndex]) ? d.pages[pageIndex] : d.default;
+      rightText.innerHTML = html;
+    } else {
+      previewTitle.innerHTML = `${sec.title}<span class="page-tag">${pageBadge(pageNo)}</span>`;
+      rightText.innerHTML = `<h3>${sec.title} - 第 ${pageNo} 頁</h3><div class="muted">（尚未建立說明）</div>`;
+    }
+  }
+
+  function render(){
+    const sec = getSectionByKey(currentKey);
+    if (!sec) return;
+
+    // 左側伸縮條：依目前畫面保持顯示（不自動收起）
+    syncLaneBars();
+
+    contentTitle.textContent = sec.title;
+
+    if (sec.type === "html"){
+      showHtmlMode();
+      return;
+    }
+    showImageMode(sec);
+  }
+
+  prevBtn.addEventListener("click", () => { pageIndex--; render(); });
+  nextBtn.addEventListener("click", () => { pageIndex++; render(); });
+
+  window.addEventListener("keydown", (e) => {
+    // 🔥 首頁也允許左右鍵翻頁
+    if (currentKey === "home"){
+      if (e.key === "ArrowLeft"){ pageIndex--; render(); }
+      if (e.key === "ArrowRight"){ pageIndex++; render(); }
+      return;
+    }
+
+    const sec = getSectionByKey(currentKey);
+    if (!sec || sec.type !== "images") return;
+
+    if (e.key === "ArrowLeft"){ pageIndex--; render(); }
+    if (e.key === "ArrowRight"){ pageIndex++; render(); }
+  });
+
+  btnIntro.addEventListener("click", () => {
+    window.location.href = "home.html";  // 🔥 改成你的首頁網址
+  });
+  btnHome.addEventListener("click", () => {
+          laneMode = "homeA";
+      currentKey = "home";
+    pageIndex = 0;
+    render();
+  });
+
+  // 首頁第1頁：顯示/隱藏左側 6 條（第1組）
+  const toggleLane1Btn = document.getElementById("toggleLane1Btn");
+  if (toggleLane1Btn){
+    toggleLane1Btn.addEventListener("click", () => {
+      if (currentKey !== "home") return;
+      if (pageIndex !== 0) return;
+      if (!laneBarsHomeA) return;
+      laneBarsHomeA.classList.toggle("is-hidden");
+    });
+  }
+
+// 首頁第2頁：點左側說明卡可切換左側 6 條（第2組）
+  const home2DescToggle = document.getElementById("home2DescToggle");
+  if (home2DescToggle){
+    home2DescToggle.addEventListener("click", () => {
+      if (currentKey !== "home") return;
+      if (pageIndex !== 1) return;
+      toggleLaneBars2();
+    });
+  }
+
+  // ===== A-1/A-2/A-3/A-4：點擊後只切換「內容區」內容 =====
+  function bindAButtons(){
+    // 右側按鈕
+    document.querySelectorAll(".a-btn[data-a]").forEach(btn => {
+      btn.addEventListener("click", () => setAContent(btn.dataset.a));
+    });
+
+    // 下方卡片（支援點擊與 Enter/Space）
+    document.querySelectorAll(".a-card[data-a]").forEach(card => {
+      const key = card.dataset.a;
+      card.addEventListener("click", () => setAContent(key));
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " "){
+          e.preventDefault();
+          setAContent(key);
+        }
+      });
+    });
+  }
+  bindAButtons();
+
+  // 首頁第1頁：綁定 A-1~A-4 卡片切換（黃圈內容區）
+  bindHomeACards();
+
+
+
+  // 第2組選單：點了就切換到「新增多頁說明」章節（圖片翻頁模式）
+  document.querySelectorAll("#laneBars2 .lane-bar").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.key2;
+      if (!key) return;
+      laneMode = "additional";
+      currentKey = key;
+      pageIndex = 0;
+      render();
+    });
+
+    // ✅ 在首頁時可做預覽（滑過顯示第1頁）
+    btn.addEventListener("mouseenter", () => {
+      if (currentKey !== "home") return;
+      if (pageIndex !== 1) return; // 只在首頁第2頁
+      const key = btn.dataset.key2;
+      if (!key) return;
+      const sec = getSectionByKey(key);
+      if (!sec || sec.type !== "images") return;
+
+      previewImg.style.display = "block";
+      rightText.style.display = "none";
+    if (menuBox) menuBox.style.display = "flex";
+
+      previewTitle.textContent = sec.title;
+      setImgSafe(previewImg, sec.pages[0]);
+    });
+  });
+
+
+  // 第1組選單（laneBars1）：只綁定 data-key 的按鈕，避免第2組按鈕誤觸造成 currentKey = undefined
+  document.querySelectorAll("#laneBars1 .lane-bar").forEach(btn => {
+    const key = btn.dataset.key;
+    if (!key) return;
+
+    btn.addEventListener("mouseenter", () => {
+      // ✅ 只有在首頁才做「預覽圖」功能
+      if (currentKey !== "home") return;
+
+      const sec = getSectionByKey(key);
+      if (!sec || sec.type !== "images") return;
+
+      previewImg.style.display = "block";
+      rightText.style.display = "none";
+    if (menuBox) menuBox.style.display = "flex";
+
+      previewTitle.textContent = sec.title;
+      setImgSafe(previewImg, sec.pages[0]);
+    });
+
+    btn.addEventListener("click", () => {
+            laneMode = "lesson";
+      currentKey = key;
+      pageIndex = 0;
+      render();
+    });
+  });
+
+  render();
+</script>
+<script>
+/* ===== 右側「公司頁面」：拖曳捲動 + 點擊跳頁（避免拖曳誤觸） ===== */
+(() => {
+  const list = document.getElementById('companyMenu');
+  if (!list) return;
+
+  // 讓滑鼠滾輪也能用（預設就可以），同時支援拖曳捲動
+  const DRAG_START_PX = 12;   // 移動超過這個距離才視為「拖曳」
+  let isPointerDown = false;
+  let isDragging = false;
+  let startY = 0;
+  let startScrollTop = 0;
+
+  function onDown(e){
+    // 只處理左鍵 / 觸控
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    isPointerDown = true;
+    isDragging = false;
+    startY = e.clientY;
+    startScrollTop = list.scrollTop;
+  }
+
+  function onMove(e){
+    if (!isPointerDown) return;
+    const dy = e.clientY - startY;
+
+    // 尚未進入拖曳：先判斷是否超過門檻
+    if (!isDragging) {
+      if (Math.abs(dy) < DRAG_START_PX) return;
+      isDragging = true;
+      list.classList.add('dragging');
+    }
+
+    // 進入拖曳：阻止文字選取/點擊，並捲動清單
+    e.preventDefault();
+    list.scrollTop = startScrollTop - dy;
+  }
+
+  function onUp(){
+    if (!isPointerDown) return;
+    isPointerDown = false;
+
+    // 小延遲：避免 pointerup 後立即觸發 click 時還沒把狀態清乾淨
+    window.setTimeout(() => {
+      isDragging = false;
+      list.classList.remove('dragging');
+    }, 0);
+  }
+
+  // 捕捉 click：只有在「真的拖曳」時才擋掉，否則允許 <a href> 正常跳頁
+  function onClick(e){
+    if (list.classList.contains('dragging')) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }
+
+  list.addEventListener('pointerdown', onDown, {passive:true});
+  list.addEventListener('pointermove', onMove, {passive:false});
+  window.addEventListener('pointerup', onUp, {passive:true});
+  window.addEventListener('pointercancel', onUp, {passive:true});
+  list.addEventListener('click', onClick, true);
+})();
+
+</script>
+
+
+
+<script>
+/* MENU_DRAG__START */
+(function(){
+  const list = document.getElementById('companyMenu');
+  if(!list) return;
+
+  let isDown = false;
+  let startY = 0;
+  let startScroll = 0;
+  let moved = false;
+  const TH = 6; // 拖曳判定門檻(px)
+
+  const onDown = (e)=&gt;{
+    // 左鍵 or 觸控
+    if(e.pointerType === 'mouse' &amp;&amp; e.button !== 0) return;
+    isDown = true;
+    moved = false;
+    startY = e.clientY;
+    startScroll = list.scrollTop;
+    list.classList.add('dragging');
+    try{ list.setPointerCapture(e.pointerId); }catch(_){ }
+  };
+
+  const onMove = (e)=&gt;{
+    if(!isDown) return;
+    const dy = e.clientY - startY;
+    if(Math.abs(dy) &gt; TH) moved = true;
+    list.scrollTop = startScroll - dy;
+  };
+
+  const end = ()=&gt;{
+    if(!isDown) return;
+    isDown = false;
+    list.classList.remove('dragging');
+    if(moved){
+      list.dataset.justDragged = '1';
+      // 下一個 tick 清掉，避免永遠不能點
+      setTimeout(()=&gt;{ delete list.dataset.justDragged; }, 0);
+    }
+  };
+
+  list.addEventListener('pointerdown', onDown, {passive:true});
+  list.addEventListener('pointermove', onMove, {passive:true});
+  list.addEventListener('pointerup', end);
+  list.addEventListener('pointercancel', end);
+  list.addEventListener('pointerleave', end);
+
+  // 若剛拖曳完，阻擋一次 click，避免誤點
+  list.addEventListener('click', (e)=&gt;{
+    if(list.dataset.justDragged){
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+})();
+/* MENU_DRAG__END */
+</script>
+
+
+<script>
+(function(){
+  function isPhone(){
+    return Math.min(window.innerWidth, window.innerHeight) <= 900;
+  }
+  var btn = document.getElementById('viewToggle');
+  function apply(mode){
+    document.body.classList.toggle('mobile-mode', mode==='mobile');
+    document.body.classList.toggle('web-mode', mode==='web');
+    
+    document.documentElement.classList.toggle('mobile-mode', mode==='mobile');
+    document.documentElement.classList.toggle('web-mode', mode==='web');
+    // allow scrolling on mobile
+    if(mode==='mobile'){
+      document.documentElement.style.overflow='auto';
+      document.body.style.overflow='auto';
+    }else{
+      document.documentElement.style.overflow='hidden';
+      document.body.style.overflow='hidden';
+    }
+if(btn){ btn.textContent = (mode==='mobile') ? '網頁模式' : '手機模式'; }
+  }
+  // initial
+  var saved = null;
+  try{ saved = localStorage.getItem('viewMode'); }catch(e){}
+  var mode = saved || (isPhone() ? 'mobile' : 'web');
+  apply(mode);
+  // toggle
+  if(btn){
+    btn.addEventListener('click', function(){
+      var next = document.body.classList.contains('mobile-mode') ? 'web' : 'mobile';
+      try{ localStorage.setItem('viewMode', next);}catch(e){}
+      apply(next);
+      // small nudge for iOS layout
+      setTimeout(function(){ window.dispatchEvent(new Event('resize')); }, 50);
+    });
+  }
+  // keep reasonable on rotate
+  window.addEventListener('resize', function(){
+    var saved2=null;
+    try{ saved2 = localStorage.getItem('viewMode'); }catch(e){}
+    if(saved2){ return; }
+    apply(isPhone() ? 'mobile' : 'web');
+  });
+})();
+</script></body>
+</html>
